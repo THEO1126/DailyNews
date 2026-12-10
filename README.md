@@ -5,8 +5,3 @@
 
 ---
 
-## 2026年
-
-### 12月
-
-- 2026年12月11日：[AI 基础设施与模型迁移](https://github.com/THEO1126/DailyNews/blob/main/news/new-261211.md)
