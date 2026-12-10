@@ -5,3 +5,8 @@
 
 ---
 
+## 2026年
+
+### 12月
+
+- 2026年12月11日：[IIS漏洞与智能体治理](https://github.com/THEO1126/DailyNews/blob/main/news/new-261211.md)
