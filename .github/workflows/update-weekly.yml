@@ -10,8 +10,6 @@ on:
       - main
     paths:
       - '.github/workflows/update-weekly.yml'
-  
-
   # 支持在 GitHub Actions 页面手动运行
   workflow_dispatch:
 
@@ -29,11 +27,12 @@ jobs:
     steps:
       - name: Checkout master branch
         uses: actions/checkout@v4
-        with:
-          ref: master
 
       - name: Download source README
+        shell: bash
         run: |
+          set -euo pipefail
+
           curl -fsSL \
             https://raw.githubusercontent.com/ruanyf/weekly/master/README.md \
             -o /tmp/weekly-source.md
@@ -41,7 +40,7 @@ jobs:
       - name: Generate latest three months
         shell: bash
         run: |
-          # Calculate the latest three calendar months in Beijing time.
+          # 使用北京时间计算最近三月
           MIN_YM=$(TZ=Asia/Shanghai date -d "$(TZ=Asia/Shanghai date +%Y-%m-01) -2 months" +%Y%m)
           MAX_YM=$(TZ=Asia/Shanghai date +%Y%m)
 
