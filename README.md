@@ -5,6 +5,25 @@
 **近三个月周刊：**
 
 <!-- WEEKLY-LINKS:START -->
+
+### 2026年十二月
+
+- 第 423 期：[密码学发生了什么事](https://github.com/ruanyf/weekly/blob/master/docs/issue-423.md)
+- 第 422 期：[Anthropic 员工怎么看待 AI](https://github.com/ruanyf/weekly/blob/master/docs/issue-422.md)
+
+### 2026年十一月
+
+- 第 421 期：[AI 的疯狂造富](https://github.com/ruanyf/weekly/blob/master/docs/issue-421.md)
+- 第 420 期：[最分心的一年](https://github.com/ruanyf/weekly/blob/master/docs/issue-420.md)
+- 第 419 期：[机房来了，写字楼走了](https://github.com/ruanyf/weekly/blob/master/docs/issue-419.md)
+- 第 418 期：[如果科技停止在21世纪初](https://github.com/ruanyf/weekly/blob/master/docs/issue-418.md)
+
+### 2026年十月
+
+- 第 417 期：[不要让 AI 代表你](https://github.com/ruanyf/weekly/blob/master/docs/issue-417.md)
+- 第 416 期：[编程已经面目全非](https://github.com/ruanyf/weekly/blob/master/docs/issue-416.md)
+- 第 415 期：[3D 版《看不见的城市》](https://github.com/ruanyf/weekly/blob/master/docs/issue-415.md)
+- 第 414 期：[Jev 决策模型有什么用](https://github.com/ruanyf/weekly/blob/master/docs/issue-414.md)
 <!-- WEEKLY-LINKS:END -->
 
 ---
