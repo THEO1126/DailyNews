@@ -5,6 +5,12 @@ on:
   # 每周五 09:00（北京时间）
   schedule:
     - cron: '0 1 * * 5'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/update-weekly.yml'
+  
 
   # 支持在 GitHub Actions 页面手动运行
   workflow_dispatch:
