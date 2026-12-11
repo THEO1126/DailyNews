@@ -10,9 +10,17 @@ on:
       - main
     paths:
       - '.github/workflows/update-weekly.yml'
+  
+
+  # 支持在 GitHub Actions 页面手动运行
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-weekly-links
+  cancel-in-progress: false
 
 jobs:
   update-weekly:
