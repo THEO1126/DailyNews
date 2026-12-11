@@ -10,174 +10,163 @@ on:
       - main
     paths:
       - '.github/workflows/update-weekly.yml'
-  
-
-  # 支持在 GitHub Actions 页面手动运行
-  workflow_dispatch:
 
 permissions:
   contents: write
-
-concurrency:
-  group: update-weekly-links
-  cancel-in-progress: false
 
 jobs:
   update-weekly:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout master branch
         uses: actions/checkout@v4
+        with:
+          ref: master
 
-      - name: Download upstream README
-        shell: bash
+      - name: Download source README
         run: |
-          set -euo pipefail
-
           curl -fsSL \
             https://raw.githubusercontent.com/ruanyf/weekly/master/README.md \
             -o /tmp/weekly-source.md
 
-      - name: Extract latest three months
+      - name: Generate latest three months
         shell: bash
         run: |
-          set -euo pipefail
+          # Calculate the latest three calendar months in Beijing time.
+          MIN_YM=$(TZ=Asia/Shanghai date -d "$(TZ=Asia/Shanghai date +%Y-%m-01) -2 months" +%Y%m)
+          MAX_YM=$(TZ=Asia/Shanghai date +%Y%m)
 
-          # 使用北京时间计算当前月份
-          CURRENT_MONTH=$(TZ=Asia/Shanghai date +%Y-%m-01)
+          echo "Filtering months: $MIN_YM to $MAX_YM"
 
-          # 当前月份 + 前两个月
-          MIN_MONTH=$(TZ=Asia/Shanghai date -d "$CURRENT_MONTH -2 months" +%Y%m)
+          awk -v min_ym="$MIN_YM" -v max_ym="$MAX_YM" '
+          BEGIN {
+              month_map["一月"] = "01"
+              month_map["二月"] = "02"
+              month_map["三月"] = "03"
+              month_map["四月"] = "04"
+              month_map["五月"] = "05"
+              month_map["六月"] = "06"
+              month_map["七月"] = "07"
+              month_map["八月"] = "08"
+              month_map["九月"] = "09"
+              month_map["十月"] = "10"
+              month_map["十一月"] = "11"
+              month_map["十二月"] = "12"
 
-          echo "保留月份范围：$MIN_MONTH 至 $(TZ=Asia/Shanghai date +%Y%m)"
-
-          awk -v min_month="$MIN_MONTH" '
-          function month_number(m) {
-            if (m == "一月") return 1
-            if (m == "二月") return 2
-            if (m == "三月") return 3
-            if (m == "四月") return 4
-            if (m == "五月") return 5
-            if (m == "六月") return 6
-            if (m == "七月") return 7
-            if (m == "八月") return 8
-            if (m == "九月") return 9
-            if (m == "十月") return 10
-            if (m == "十一月") return 11
-            if (m == "十二月") return 12
-            return 0
+              current_ym = ""
+              year = ""
           }
 
-          # 识别年份
-          /^## [0-9][0-9][0-9][0-9]/ {
-            year = $2
-            next
+          /^## [0-9]{4}$/ {
+              year = $2
+              next
           }
 
-          # 识别月份
-          /^\*\*.*\*\*$/ {
-            month = $0
-            gsub(/^\*\*|\*\*$/, "", month)
-            month_num = month_number(month)
-            next
+          /^\*\*.*月\*\*$/ {
+              month = $0
+              gsub(/^\*\*|\*\*$/, "", month)
+
+              if (month in month_map) {
+                  month_num = month_map[month]
+                  current_ym = year month_num
+
+                  if (current_ym >= min_ym && current_ym <= max_ym) {
+                      print ""
+                      print "### " year "年" month_num "月"
+                  }
+              } else {
+                  current_ym = ""
+              }
+
+              next
           }
 
-          # 识别每一期周刊
-          /docs\/issue-[0-9]+\.md/ {
-            if (year == "" || month_num == 0) next
-
-            key = sprintf("%04d%02d", year, month_num)
-
-            if (key < min_month) next
-
-            if (!printed[key]) {
-              printf "\n### %s年%s\n\n", year, month
-              printed[key] = 1
-              count++
-            }
-
-            # 将相对链接转换为 GitHub 完整链接
-            line = $0
-            gsub(/\(docs\//,
-              "(https://github.com/ruanyf/weekly/blob/master/docs/",
-              line)
-
-            print line
-            total++
-          }
-
-          END {
-            if (total == 0) {
-              print "ERROR: No weekly links extracted." > "/dev/stderr"
-              exit 1
-            }
-
-            printf "\n共提取 %d 期周刊，涉及 %d 个月份。\n", total, count > "/dev/stderr"
+          /^- 第 [0-9]+ 期：/ {
+              if (current_ym >= min_ym && current_ym <= max_ym) {
+                  gsub(/\(docs\//, "(https://github.com/ruanyf/weekly/blob/master/docs/")
+                  print
+              }
           }
           ' /tmp/weekly-source.md > /tmp/weekly-links.md
 
+          if ! grep -q '^- 第 ' /tmp/weekly-links.md; then
+            echo "ERROR: No weekly links found. Aborting to protect README."
+            exit 1
+          fi
+
+          echo "Generated weekly links:"
+          cat /tmp/weekly-links.md
+
       - name: Update README section
-        shell: bash
         run: |
-          set -euo pipefail
+          START='<!-- WEEKLY-LINKS:START -->'
+          END='<!-- WEEKLY-LINKS:END -->'
 
-          README="README.md"
-          START="<!-- WEEKLY-LINKS:START -->"
-          END="<!-- WEEKLY-LINKS:END -->"
-
-          if [ ! -f "$README" ]; then
-            echo "ERROR: README.md not found."
+          if ! grep -Fq "$START" README.md; then
+            echo "ERROR: START marker not found in README.md"
             exit 1
           fi
 
-          if ! grep -Fqx "$START" "$README"; then
-            echo "ERROR: START marker not found in README.md."
-            exit 1
-          fi
-
-          if ! grep -Fqx "$END" "$README"; then
-            echo "ERROR: END marker not found in README.md."
+          if ! grep -Fq "$END" README.md; then
+            echo "ERROR: END marker not found in README.md"
             exit 1
           fi
 
           awk -v start="$START" -v end="$END" '
-          $0 == start {
-            print
-            while ((getline line < "/tmp/weekly-links.md") > 0) {
-              print line
-            }
-            close("/tmp/weekly-links.md")
-            inside = 1
-            next
+          BEGIN {
+              while ((getline line < "/tmp/weekly-links.md") > 0) {
+                  replacement = replacement line "\n"
+              }
+              close("/tmp/weekly-links.md")
+              inside = 0
+              found_start = 0
+              found_end = 0
           }
 
-          $0 == end {
-            inside = 0
-            print
-            next
+          index($0, start) {
+              print
+              printf "%s", replacement
+              inside = 1
+              found_start = 1
+              next
+          }
+
+          index($0, end) {
+              inside = 0
+              found_end = 1
+              print
+              next
           }
 
           !inside {
-            print
+              print
           }
-          ' "$README" > /tmp/README.md
 
-          mv /tmp/README.md "$README"
+          END {
+              if (!found_start || !found_end) {
+                  exit 1
+              }
+          }
+          ' README.md > /tmp/README.md
+
+          if [ ! -s /tmp/README.md ]; then
+            echo "ERROR: Generated README is empty."
+            exit 1
+          fi
+
+          mv /tmp/README.md README.md
 
       - name: Commit and push changes
-        shell: bash
         run: |
-          set -euo pipefail
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add README.md
 
           if git diff --cached --quiet; then
-            echo "README is already up to date."
+            echo "README is already up to date. No commit needed."
           else
-            git commit -m "docs: update latest three months of weekly links"
-            git push
+            git commit -m "chore: update weekly links"
+            git push origin HEAD:master
           fi
