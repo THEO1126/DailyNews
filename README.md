@@ -2,7 +2,7 @@
 
 [👉🏻周刊地址](https://github.com/ruanyf/weekly/blob/master/README.md)
 
-## **近三个月周刊：**
+## **近三个月周刊**
 
 <!-- WEEKLY-LINKS:START -->
 
