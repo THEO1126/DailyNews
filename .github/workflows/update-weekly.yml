@@ -1,0 +1,177 @@
+
+name: Update Ruanyf Weekly Links
+
+on:
+  # 每周五 09:00（北京时间）
+  schedule:
+    - cron: '0 1 * * 5'
+
+  # 支持在 GitHub Actions 页面手动运行
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-weekly-links
+  cancel-in-progress: false
+
+jobs:
+  update-weekly:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download upstream README
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl -fsSL \
+            https://raw.githubusercontent.com/ruanyf/weekly/master/README.md \
+            -o /tmp/weekly-source.md
+
+      - name: Extract latest three months
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # 使用北京时间计算当前月份
+          CURRENT_MONTH=$(TZ=Asia/Shanghai date +%Y-%m-01)
+
+          # 当前月份 + 前两个月
+          MIN_MONTH=$(TZ=Asia/Shanghai date -d "$CURRENT_MONTH -2 months" +%Y%m)
+
+          echo "保留月份范围：$MIN_MONTH 至 $(TZ=Asia/Shanghai date +%Y%m)"
+
+          awk -v min_month="$MIN_MONTH" '
+          function month_number(m) {
+            if (m == "一月") return 1
+            if (m == "二月") return 2
+            if (m == "三月") return 3
+            if (m == "四月") return 4
+            if (m == "五月") return 5
+            if (m == "六月") return 6
+            if (m == "七月") return 7
+            if (m == "八月") return 8
+            if (m == "九月") return 9
+            if (m == "十月") return 10
+            if (m == "十一月") return 11
+            if (m == "十二月") return 12
+            return 0
+          }
+
+          # 识别年份
+          /^## [0-9][0-9][0-9][0-9]/ {
+            year = $2
+            next
+          }
+
+          # 识别月份
+          /^\*\*.*\*\*$/ {
+            month = $0
+            gsub(/^\*\*|\*\*$/, "", month)
+            month_num = month_number(month)
+            next
+          }
+
+          # 识别每一期周刊
+          /docs\/issue-[0-9]+\.md/ {
+            if (year == "" || month_num == 0) next
+
+            key = sprintf("%04d%02d", year, month_num)
+
+            if (key < min_month) next
+
+            if (!printed[key]) {
+              printf "\n### %s年%s\n\n", year, month
+              printed[key] = 1
+              count++
+            }
+
+            # 将相对链接转换为 GitHub 完整链接
+            line = $0
+            gsub(/\(docs\//,
+              "(https://github.com/ruanyf/weekly/blob/master/docs/",
+              line)
+
+            print line
+            total++
+          }
+
+          END {
+            if (total == 0) {
+              print "ERROR: No weekly links extracted." > "/dev/stderr"
+              exit 1
+            }
+
+            printf "\n共提取 %d 期周刊，涉及 %d 个月份。\n", total, count > "/dev/stderr"
+          }
+          ' /tmp/weekly-source.md > /tmp/weekly-links.md
+
+      - name: Update README section
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          README="README.md"
+          START="<!-- WEEKLY-LINKS:START -->"
+          END="<!-- WEEKLY-LINKS:END -->"
+
+          if [ ! -f "$README" ]; then
+            echo "ERROR: README.md not found."
+            exit 1
+          fi
+
+          if ! grep -Fqx "$START" "$README"; then
+            echo "ERROR: START marker not found in README.md."
+            exit 1
+          fi
+
+          if ! grep -Fqx "$END" "$README"; then
+            echo "ERROR: END marker not found in README.md."
+            exit 1
+          fi
+
+          awk -v start="$START" -v end="$END" '
+          $0 == start {
+            print
+            while ((getline line < "/tmp/weekly-links.md") > 0) {
+              print line
+            }
+            close("/tmp/weekly-links.md")
+            inside = 1
+            next
+          }
+
+          $0 == end {
+            inside = 0
+            print
+            next
+          }
+
+          !inside {
+            print
+          }
+          ' "$README" > /tmp/README.md
+
+          mv /tmp/README.md "$README"
+
+      - name: Commit and push changes
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+
+          if git diff --cached --quiet; then
+            echo "README is already up to date."
+          else
+            git commit -m "docs: update latest three months of weekly links"
+            git push
+          fi
