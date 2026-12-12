@@ -45,4 +45,6 @@
 
 ### 12月
 
+- 2026年12月12日：[IIS零日与补丁验证](https://github.com/THEO1126/DailyNews/blob/main/news/new-261212.md)
+
 - 2026年12月11日：[AI科研代理与供应链安全](https://github.com/THEO1126/DailyNews/blob/main/news/new-261211.md)
