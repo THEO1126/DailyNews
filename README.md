@@ -45,6 +45,8 @@
 
 ### 12月
 
+- 2026年12月14日：[暂无重大新增](https://github.com/THEO1126/DailyNews/blob/main/news/new-261214.md)
+
 - 2026年12月13日：[Astra 6.3 与四类高风险组件](https://github.com/THEO1126/DailyNews/blob/main/news/new-261213.md)
 
 - 2026年12月12日：[IIS零日与补丁验证](https://github.com/THEO1126/DailyNews/blob/main/news/new-261212.md)
