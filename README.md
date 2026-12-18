@@ -44,6 +44,8 @@
 ## 2026年
 
 ### 12月
+- 2026年12月18日：[AI防御与安全更新](https://github.com/THEO1126/DailyNews/blob/main/news/new-261218.md)
+
 - 2026年12月16日：[AI代理进入企业](https://github.com/THEO1126/DailyNews/blob/main/news/new-261216.md)
 
 - 2026年12月14日：[暂无重大新增](https://github.com/THEO1126/DailyNews/blob/main/news/new-261214.md)
