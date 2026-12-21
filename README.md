@@ -45,6 +45,8 @@
 ## 2026年
 
 ### 12月
+- 2026年12月21日：[Agent凭据与实战漏洞](https://github.com/THEO1126/DailyNews/blob/main/news/new-261221.md)
+
 - 2026年12月20日：[KEV期限与安全自动化](https://github.com/THEO1126/DailyNews/blob/main/news/new-261220.md)
 
 - 2026年12月18日：[AI防御与安全更新](https://github.com/THEO1126/DailyNews/blob/main/news/new-261218.md)
