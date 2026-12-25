@@ -45,6 +45,8 @@
 ## 2026年
 
 ### 12月
+- 2026年12月25日：[Agent治理、KEV与供应链修复](https://github.com/THEO1126/DailyNews/blob/main/news/new-261225.md)
+
 - 2026年12月23日：[零日处置与Agent治理](https://github.com/THEO1126/DailyNews/blob/main/news/new-261223.md)
 
 - 2026年12月21日：[Agent凭据与实战漏洞](https://github.com/THEO1126/DailyNews/blob/main/news/new-261221.md)
