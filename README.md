@@ -45,6 +45,8 @@
 ## 2026年
 
 ### 12月
+- 2026年12月27日：[Agent密钥与补丁窗口](https://github.com/THEO1126/DailyNews/blob/main/news/new-261227.md)
+
 - 2026年12月25日：[Agent治理、KEV与供应链修复](https://github.com/THEO1126/DailyNews/blob/main/news/new-251225.md)
 
 - 2026年12月23日：[零日处置与Agent治理](https://github.com/THEO1126/DailyNews/blob/main/news/new-261223.md)
