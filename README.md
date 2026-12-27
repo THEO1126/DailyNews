@@ -7,6 +7,7 @@
 <!-- WEEKLY-LINKS:START -->
 
 ### 2026年12月
+- 第 425 期：[数学末日](https://github.com/ruanyf/weekly/blob/master/docs/issue-425.md)
 - 第 424 期：[Awesome 仓库不再 awesome](https://github.com/ruanyf/weekly/blob/master/docs/issue-424.md)
 - 第 423 期：[密码学发生了什么事](https://github.com/ruanyf/weekly/blob/master/docs/issue-423.md)
 - 第 422 期：[Anthropic 员工怎么看待 AI](https://github.com/ruanyf/weekly/blob/master/docs/issue-422.md)
