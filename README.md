@@ -46,6 +46,8 @@
 ## 2026年
 
 ### 12月
+- 2026年12月30日：[四项KEV与Ubuntu修复](https://github.com/THEO1126/DailyNews/blob/main/news/new-261230.md)
+
 - 2026年12月28日：[暂无重大新增](https://github.com/THEO1126/DailyNews/blob/main/news/new-261228.md)
 
 - 2026年12月27日：[Agent密钥与补丁窗口](https://github.com/THEO1126/DailyNews/blob/main/news/new-261227.md)
