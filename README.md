@@ -43,6 +43,11 @@
 
 ---
 
+## 2027年
+
+### 1月
+- 2027年1月1日：[PaperCut与九项KEV](https://github.com/THEO1126/DailyNews/blob/main/news/new-270101.md)
+
 ## 2026年
 
 ### 12月
